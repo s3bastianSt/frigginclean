@@ -20,6 +20,9 @@ A little Windows toolbox for finding junk, freeing up space and figuring out wha
 
 ## Get it running
 
+Easiest way is to download newest release from here https://github.com/s3bastianSt/frigginclean/releases. Version v1.2.0 is usable, but sections like "Available application updates".
+are still work in progress. Core functionality should be there (no unreasonable measures with no effect just easy+raw cleaning/optimizing) and without adds.
+
 Visit [GitHub Releases](https://github.com/s3bastianSt/frigginclean/releases). When a release is available, download FrigginClean.exe and double-click it on 64-bit Windows with WebView2. No installer is needed. Click the version in the header to check for updates. Preferences and recovery data stay in your Windows profile.
 
 To build it yourself, click **Code → Download ZIP** on GitHub and unpack it, or use Git to clone the repo. Install Node.js LTS, Rust with the MSVC toolchain, Visual Studio Build Tools with **Desktop development with C++**, and WebView2. Open PowerShell in the folder containing package.json and run

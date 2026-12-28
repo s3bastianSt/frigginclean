@@ -1,0 +1,1 @@
+Keep all UI and documentation in English. Develop one module at a time. Keep inactive tabs labeled Under construction. Keep filesystem work off the UI thread. Keep scanning read-only and separate platform-specific logic. Test with npm run build and cargo test --manifest-path src-tauri/Cargo.toml.

@@ -99,7 +99,7 @@ function App() {
           </svg>
           Buy me a coffee
         </button>
-        <small>WINDOWS　 /　 V1.2.0</small>
+        <Releases />
       </header>
       <nav>
         <button aria-pressed={tab === -1} onClick={() => go(-1)}>
