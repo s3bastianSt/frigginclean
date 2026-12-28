@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#121215"/></pattern><clipPath id="lid"><path d="M142 169Q240 84 390 111L337 187Q251 233 142 169"/></clipPath></defs>
+<path fill="#ed163a" d="M0 300L153 0H480V300Z"/>
+<path fill="white" d="M40 300L216 0H480V300"/>
+<path fill="url(#dots)" d="M70 300L216 0H480V122L174 171L380 300"/>
+<path d="M138 169Q231 76 377 93L439 67L411 98L447 90L366 140Q243 94 138 169"/>
+<g clip-path="url(#lid)"><rect width="480" height="300" fill="white"/><circle cx="271" cy="141" r="67"/><circle cx="271" cy="141" r="59" fill="#e40932"/><path d="M195 154L354 126V70H195" opacity=".55"/><circle cx="271" cy="141" r="35"/><path fill="white" d="M233 109l6 19 24 4-24 5-6 22-4-22-20-5 20-4Z"/><circle cx="303" cy="175" r="8" fill="white"/></g>
+<path d="M205 198Q280 228 358 172L334 195L357 191Q278 222 205 198M157 129Q297 23 430 49Q310 4 157 129M0 300L156 0H290Q147 109 98 265L146 213L81 300M332 0Q182 90 131 231Q211 88 377 0M480 5Q436 195 300 300H480M480 193L386 300H480"/>
+<path fill="white" d="M462 116L421 300H369M108 0H126L8 216"/>
+<path fill="#ed163a" d="M480 136L450 300H420M48 300L158 98L67 300"/>
+</svg>
