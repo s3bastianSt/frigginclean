@@ -79,7 +79,7 @@ nav button[aria-pressed="true"] {
 }
 section,
 article {
-  background: #161619 url(./eye.svg) right center/auto 100% no-repeat;
+  background: #161619 url(/eye.svg) right center/auto 100% no-repeat;
   padding: 32px;
   position: relative;
   isolation: isolate;
@@ -1549,3 +1549,5 @@ header .version {
   color: white;
   border: 1px solid #444;
 }
+dialog.licenseView { width: min(840px, 90vw); max-width: 90vw; padding: 22px; }
+.licenseView pre { white-space: pre-wrap; overflow-wrap: anywhere; height: 62vh; overflow: auto; user-select: text; text-align: left; font: 13px/1.55 Consolas, monospace; }

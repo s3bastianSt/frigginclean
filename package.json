@@ -1,9 +1,11 @@
 {
   "name": "frigginclean",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "scripts": {
+    "prebuild": "node notices.mjs",
+    "predev": "node notices.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "tauri": "tauri"

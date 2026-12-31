@@ -1,12 +1,15 @@
+/// <reference types="vite/client" />
+import notices from "../THIRD_PARTY_NOTICES.txt?raw";
 import { useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getVersion } from "@tauri-apps/api/app";
 const repo = "s3bastianSt/frigginclean";
 export function Releases() {
+  const licenses = useRef<HTMLDialogElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, lock] = useState(false),
     [message, status] = useState(""),
-    [version, v] = useState("1.2.0"),
+    [version, v] = useState("1.3.0"),
     [opened, show] = useState(false);
   async function check() {
     lock(true);
@@ -30,7 +33,7 @@ export function Releases() {
     <>
       <button
         className="version"
-        title="Check for updates"
+        title="Updates and open source licenses"
         onClick={() => {
           show(true);
           getVersion()
@@ -48,6 +51,21 @@ export function Releases() {
           onClose={() => show(false)}
         >
           <h2>FrigginClean updates</h2>
+          <button onClick={() => licenses.current?.showModal()}>
+            Open source licenses
+          </button>
+          <dialog
+            ref={licenses}
+            className="licenseView"
+            aria-label="Open source licenses"
+            onClose={(e) => e.stopPropagation()}
+          >
+            <div className="row">
+              <h2>Open source licenses</h2>
+              <button onClick={() => licenses.current?.close()}>Close</button>
+            </div>
+            <pre tabIndex={0}>{notices}</pre>
+          </dialog>
           <p>Installed · {version}</p>
           <p>
             Check the latest public release on GitHub. Downloads open in your

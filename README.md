@@ -1,5 +1,9 @@
 # FrigginClean
 
+<p align="center">
+  <img src="public/network.gif" width="720" alt="A pixel-art samurai meditating under a waterfall">
+</p>
+
 **Find out what's taking up space, slowing down startup or making your connection feel sluggish.** FrigginClean gives you the details and lets you decide what to change.
 
 No magic speed boosts, RAM cleaners or blanket registry fixes. If your network settings already look good, FrigginClean leaves them alone.
@@ -50,3 +54,9 @@ Restarting a network adapter interrupts your connection. Save your current DNS a
 Chris Titus's Windows Utility inspired the idea and helped shape the plan for FrigginClean. [Windows Utility](https://github.com/ChrisTitusTech/winutil)
 
 Enjoying FrigginClean? [Buy me a coffee](https://buymeacoffee.com/4rchtect)
+
+## Licenses
+
+Click the Windows version label in the header and choose **Open source licenses** to read the notices offline. See [the project license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.txt) for license texts and MPL source downloads. The build regenerates the notices from installed packages.
+
+To refresh both example screenshots after a build, install Chrome, run `npm install --prefix .ui-test playwright-core@1.66.1` and run `node readme-shots.cjs`. The script uses sample data.
