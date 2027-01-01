@@ -10,6 +10,8 @@ No magic speed boosts, RAM cleaners or blanket registry fixes. If your network s
 
 [Download FrigginClean.exe from GitHub Releases](https://github.com/s3bastianSt/frigginclean/releases/latest)
 
+On Android? Check out my other app, [FrigginClean Mobile](https://github.com/s3bastianSt/frigginclean_mobile).
+
 ![Dashboard showing CPU, memory, disk usage and quick actions](screenshots/dashboard.png)
 
 ![NetOptimizer with ping checks and DNS benchmarking](screenshots/netoptimizer.png)
