@@ -181,7 +181,14 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
     lock(true);
     fail("");
     try {
-      set(await invoke<Health>("health"));
+      const result = await invoke<Health>("health");
+      for (const disk of result.disks) {
+        for (const part of disk.parts) {
+          if (typeof part.root !== "string" || !/^[A-Z]:\\$/.test(part.root))
+            part.root = null;
+        }
+      }
+      set(result);
       time(new Date().toLocaleTimeString());
     } catch (e) {
       fail(String(e));
@@ -210,7 +217,23 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
       {error && <p role="alert">{error}</p>}
       {data && (
         <>
-          <h3>Processor</h3>
+          <div className="healthNav">
+            {["Processor", "Mainboard", "Drives", "Graphics", "Memory"].map(
+              (label) => (
+                <button
+                  key={label}
+                  onClick={() =>
+                    document
+                      .getElementById("health-" + label)
+                      ?.scrollIntoView({ block: "start" })
+                  }
+                >
+                  {label}
+                </button>
+              ),
+            )}
+          </div>
+          <h3 id="health-Processor">Processor</h3>
           {!data.cpu.length && <p>Processor details unavailable.</p>}
           {data.cpu.map((cpu, i) => (
             <article key={i}>
@@ -229,7 +252,7 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
             <strong>Supported instructions</strong>
             <p>{data.features?.join(" · ") || "Unavailable"}</p>
           </article>
-          <h3>Mainboard & BIOS</h3>
+          <h3 id="health-Mainboard">Mainboard & BIOS</h3>
           <article>
             <Metrics
               items={{
@@ -240,7 +263,7 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
               }}
             />
           </article>
-          <h3>
+          <h3 id="health-Drives">
             <HardDrive size={19} /> Physical drives
           </h3>
           <p>
@@ -297,7 +320,8 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
                     d.bus,
                     d.kind === "Unspecified" ? "" : d.kind,
                   ].join(" "),
-                  Temperature: d.temperature ? d.temperature + " °C" : null,
+                  Temperature:
+                    d.temperature != null ? d.temperature + " °C" : null,
                   "Power-on hours": d.hours,
                   "Wear used": d.wear == null ? null : d.wear + "%",
                   "Uncorrected reads": d.readErrors,
@@ -315,6 +339,13 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
                         {part.root || "Partition " + part.number} {part.label} ·{" "}
                         {part.format || part.kind}
                       </strong>
+                      {part.free != null && part.size > 0 && (
+                        <progress
+                          aria-label="Space used"
+                          max={part.size}
+                          value={part.size - part.free}
+                        />
+                      )}
                       {size(part.size)}{" "}
                       {part.free != null && " · " + size(part.free) + " free"}
                     </div>
@@ -335,7 +366,7 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
               </details>
             </article>
           ))}
-          <h3>
+          <h3 id="health-Graphics">
             <Monitor size={19} /> Graphics
           </h3>
           {!data.gpu.length && <p>Graphics data unavailable.</p>}
@@ -357,7 +388,7 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
               </article>
             );
           })}
-          <h3>
+          <h3 id="health-Memory">
             <MemoryStick size={19} /> Memory ·{" "}
             {size(data.ram.reduce((sum, r) => sum + r.capacity, 0))}
           </h3>

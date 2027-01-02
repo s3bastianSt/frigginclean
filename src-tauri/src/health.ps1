@@ -1,7 +1,8 @@
 $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.Encoding]::UTF8
 $task=Get-ScheduledTask -TaskPath '\Microsoft\Windows\Defrag\' -TaskName ScheduledDefrag -ErrorAction SilentlyContinue
-$maintenance=if($task){[string]$task.State}
+$maintenance=$null
+if($task){$maintenance=[string]$task.State}
 $logical=@(Get-Disk -ErrorAction SilentlyContinue)
 $disks=@(foreach($d in Get-PhysicalDisk -ErrorAction SilentlyContinue){
  $counter=$null
@@ -10,7 +11,8 @@ $disks=@(foreach($d in Get-PhysicalDisk -ErrorAction SilentlyContinue){
  $parts=@(if($disk.Count -eq 1){
  foreach($part in Get-Partition -DiskNumber $disk[0].Number -ErrorAction SilentlyContinue){
  $vol=$part | Get-Volume -ErrorAction SilentlyContinue
- $root=if([string]$part.DriveLetter -match '^[A-Z]$'){"$($part.DriveLetter):\"}
+ $root=$null
+ if([string]$part.DriveLetter -match '^[A-Z]$'){$root="$($part.DriveLetter):\"}
  @{root=$root;number=$part.PartitionNumber;kind=$part.Type;size=$part.Size;free=$vol.SizeRemaining;format=$vol.FileSystem;label=$vol.FileSystemLabel}
  }
  })
@@ -32,5 +34,6 @@ $cpu=@(Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | ForEach-O
 })
 $board=Get-CimInstance Win32_BaseBoard -ErrorAction SilentlyContinue | Select-Object -First 1
 $bios=Get-CimInstance Win32_BIOS -ErrorAction SilentlyContinue | Select-Object -First 1
-$date=if($bios.ReleaseDate){$bios.ReleaseDate.ToString('yyyy-MM-dd')}
+$date=$null
+if($bios.ReleaseDate){$date=$bios.ReleaseDate.ToString('yyyy-MM-dd')}
 @{maintenance=$maintenance;cpu=$cpu;board=@{maker=$board.Manufacturer;model=$board.Product;bios=$bios.SMBIOSBIOSVersion;date=$date};disks=$disks;gpu=$gpu;temps=$temps;ram=$ram} | ConvertTo-Json -Depth 5 -Compress

@@ -1556,3 +1556,11 @@ dialog.licenseView { width: min(840px, 90vw); max-width: 90vw; padding: 22px; }
 .driveHelp .row{flex-wrap:wrap}
 .driveHelp .tools{position:static;padding:0;background:none}
 .driveHelp button{color:#ff627a}
+.hardware .row strong{white-space:normal;overflow-wrap:anywhere}
+.hardware article{overflow-wrap:anywhere}
+.hardware .row>div{min-width:0}
+.hardware .netStats{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+.hardware .driveHelp progress{display:block;width:100%;height:8px;accent-color:#ed163a;margin:8px 0}
+.healthNav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.healthNav button{background:#1b1b20;border-radius:5px;padding:10px 14px}
+.hardware h3{margin-bottom:12px;scroll-margin-top:12px}
