@@ -1,4 +1,4 @@
-FrigginClean 1.4.0
+FrigginClean 1.4.1
 
 MIT License
 

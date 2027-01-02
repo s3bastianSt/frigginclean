@@ -1,6 +1,6 @@
 [package]
 name="frigginclean"
-version="1.4.0"
+version="1.4.1"
 edition="2021"
 [build-dependencies]
 tauri-build="2"
@@ -18,7 +18,7 @@ windows = { version = "0.62", features = ["Win32_System_UpdateAgent","Win32_Syst
 winreg="0.55"
 
 
-windows-sys={version="0.61",features=["Win32_Devices_DeviceAndDriverInstallation","Win32_System_Power","Win32_System_SystemInformation","Win32_System_EventLog","Win32_System_Threading","Win32_System_Registry","Win32_UI_Shell","Win32_UI_WindowsAndMessaging"]}
+windows-sys={version="0.61",features=["Win32_Devices_DeviceAndDriverInstallation","Win32_System_Pipes","Win32_Security","Win32_Storage_FileSystem","Win32_System_Power","Win32_System_SystemInformation","Win32_System_EventLog","Win32_System_Threading","Win32_System_Registry","Win32_UI_Shell","Win32_UI_WindowsAndMessaging"]}
 
 
 

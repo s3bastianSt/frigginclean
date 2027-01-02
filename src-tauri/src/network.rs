@@ -404,7 +404,7 @@ pub async fn host_entries() -> Result<Vec<(String, String)>> {
 #[tauri::command]
 pub async fn health() -> Result<Value> {
     tauri::async_runtime::spawn_blocking(|| {
-        let out = powershell(include_str!("health.ps1"))?;
+        let out = powershell(concat!(include_str!("counters.ps1"), "\n", include_str!("health.ps1")))?;
         let mut data: Value = serde_json::from_slice(&out.stdout)
             .map_err(|_| "Windows hardware inventory unavailable.".to_string())?;
         #[cfg(target_arch="x86_64")]
@@ -518,7 +518,9 @@ pub fn check_filesystem(root: String) -> Result<()> {
     let code =
         unsafe { ShellExecuteW(None, w!("runas"), &exe, &args, None, SW_SHOWNORMAL) }.0 as isize;
     if code <= 32 {
-        return Err("Windows could not start the check. Administrator approval is required.".into());
+        return Err(
+            "Windows could not start the check. Administrator approval is required.".into(),
+        );
     }
     Ok(())
 }

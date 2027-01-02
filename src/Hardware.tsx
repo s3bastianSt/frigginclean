@@ -102,8 +102,13 @@ export function Benchmark({ disabled }: { disabled: boolean }) {
   );
 }
 type Disk = {
+  device: string;
+  reason: "denied" | "failed" | "missing" | "available";
+  largestFree: number | null;
   parts: {
     number: number;
+    hidden: boolean;
+    gpt: string;
     root: string | null;
     format: string | null;
     free: number | null;
@@ -124,6 +129,7 @@ type Disk = {
   writeErrors: number | null;
 };
 type Health = {
+  l1: number | null;
   maintenance: string | null;
   disks: Disk[];
   gpu: { name: string; driver: string }[];
@@ -177,6 +183,51 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
     [busy, lock] = useState(false),
     [error, fail] = useState(""),
     [stamp, time] = useState("");
+  async function retry() {
+    lock(true);
+    fail("");
+    try {
+      const rows = await invoke<Disk[]>("retry_counters");
+      set(
+        (previous) =>
+          previous && {
+            ...previous,
+            disks: previous.disks.map((d) => {
+              const row = rows.find(
+                (r) =>
+                  r.device === d.device &&
+                  r.name === d.name &&
+                  r.size === d.size,
+              );
+              if (!row) return d;
+              const {
+                temperature,
+                wear,
+                hours,
+                readErrors,
+                writeErrors,
+                reason,
+              } = row;
+              return {
+                ...d,
+                temperature,
+                wear,
+                hours,
+                readErrors,
+                writeErrors,
+                reason,
+              };
+            }),
+          },
+      );
+      setRetried(true);
+    } catch (e) {
+      fail(String(e));
+    } finally {
+      lock(false);
+    }
+  }
+  const [retried, setRetried] = useState(false);
   async function refresh() {
     lock(true);
     fail("");
@@ -189,6 +240,7 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
         }
       }
       set(result);
+      setRetried(false);
       time(new Date().toLocaleTimeString());
     } catch (e) {
       fail(String(e));
@@ -242,6 +294,7 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
                 items={{
                   "Physical cores": cpu.cores || null,
                   Threads: cpu.threads || null,
+                  "L1 cache": data.l1 ? size(data.l1 * 1024) : null,
                   "L2 cache": cpu.l2 ? size(cpu.l2 * 1024) : null,
                   "L3 cache": cpu.l3 ? size(cpu.l3 * 1024) : null,
                 }}
@@ -292,6 +345,18 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
               Check free space and drive health first.
             </p>
           </details>
+          {data.disks.some((d) => d.reason === "denied") && (
+            <div className="row">
+              <p>
+                {retried
+                  ? "Windows still denied access to some counters."
+                  : "Windows denied access to drive counters. Retry the read-only check for all drives with administrator approval."}
+              </p>
+              <button disabled={busy} onClick={retry}>
+                {busy ? "Checking…" : "Retry as administrator"}
+              </button>
+            </div>
+          )}
           {!data.disks.length && <p>Drive data unavailable.</p>}
           {data.disks.map((d, i) => (
             <article key={i}>
@@ -313,6 +378,22 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
                   {d.health || "Unknown"}
                 </strong>
               </div>
+              {d.parts.map((part) =>
+                part.root &&
+                part.free != null &&
+                part.size > 0 &&
+                part.free / part.size < 0.1 ? (
+                  <div className="row" key={part.number}>
+                    <strong className="week">
+                      {part.root} · {size(part.free)} free (
+                      {((100 * part.free) / part.size).toFixed(1)}%)
+                    </strong>
+                    <button onClick={() => analyze(part.root!)}>
+                      Analyze storage
+                    </button>
+                  </div>
+                ) : null,
+              )}
               <Metrics
                 items={{
                   Capacity: size(d.size),
@@ -328,16 +409,44 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
                   "Uncorrected writes": d.writeErrors,
                 }}
               />
+              {d.reason === "denied" ? (
+                <p>
+                  Access denied · Temperature, wear, hours and error counts
+                  unavailable.
+                </p>
+              ) : d.reason === "failed" ? (
+                <p>
+                  Windows could not read reliability counters for this drive.
+                </p>
+              ) : d.reason === "missing" ||
+                [
+                  d.temperature,
+                  d.wear,
+                  d.hours,
+                  d.readErrors,
+                  d.writeErrors,
+                ].some((x) => x == null) ? (
+                <p>
+                  Windows or the drive controller did not report all counters.
+                  Missing readings show as Unavailable.
+                </p>
+              ) : null}
               <details className="driveHelp">
                 <summary>
                   Partitions · {d.parts.length || "Unavailable"}
                 </summary>
+                {d.largestFree != null && (
+                  <p>Largest unallocated block · {size(d.largestFree)}</p>
+                )}
                 {d.parts.map((part) => (
-                  <div key={part.number} className="row">
+                  <div key={part.number} className="row partitionRow">
                     <div>
                       <strong>
                         {part.root || "Partition " + part.number} {part.label} ·{" "}
-                        {part.format || part.kind}
+                        {part.kind === "Unknown"
+                          ? +(part.size / 1073741824).toFixed(2) + " GiB"
+                          : part.format || part.kind}
+                        {part.hidden && " · Hidden"}
                       </strong>
                       {part.free != null && part.size > 0 && (
                         <progress
@@ -346,9 +455,39 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
                           value={part.size - part.free}
                         />
                       )}
-                      {size(part.size)}{" "}
+                      {part.kind !== "Unknown" && size(part.size)}{" "}
                       {part.free != null && " · " + size(part.free) + " free"}
                     </div>
+                    {part.kind === "Unknown" && (
+                      <p>
+                        Windows doesn’t recognize this partition type.
+                        {!part.root && !part.format
+                          ? " No drive letter or file system reported."
+                          : !part.format
+                            ? " No file system reported."
+                            : " " + part.format}
+                      </p>
+                    )}
+                    {part.gpt && (
+                      <details>
+                        <summary>Details</summary>
+                        <code>GPT type · {part.gpt}</code>
+                        <button
+                          onClick={async (e) => {
+                            const button = e.currentTarget;
+                            try {
+                              await navigator.clipboard.writeText(part.gpt);
+                              button.textContent = "Copied";
+                            } catch {
+                              button.textContent =
+                                "Select and copy the ID manually";
+                            }
+                          }}
+                        >
+                          Copy GPT type
+                        </button>
+                      </details>
+                    )}
                     {part.root && (
                       <div className="tools">
                         <button onClick={() => analyze(part.root!)}>
@@ -393,24 +532,64 @@ export function Hardware({ analyze }: { analyze: (root: string) => void }) {
             {size(data.ram.reduce((sum, r) => sum + r.capacity, 0))}
           </h3>
           {!data.ram.length && <p>Module data unavailable.</p>}
-          {data.ram.map((r, i) => (
-            <article key={i}>
-              <strong>
-                Module {i + 1} · {r.slot}
-              </strong>
-              <Metrics
-                items={{
-                  Manufacturer:
-                    r.maker && r.maker.toLowerCase() !== "unknown"
-                      ? r.maker
-                      : null,
-                  Model: r.model || null,
-                  Capacity: size(r.capacity),
-                  "Configured speed": r.speed ? r.speed + " MT/s" : null,
-                }}
-              />
-            </article>
-          ))}
+          {!!data.ram.length && (
+            <div className="memoryCompare">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Module</th>
+                    {data.ram.map((r, i) => (
+                      <th key={i}>
+                        {i + 1} · {r.slot}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(["maker", "model", "capacity", "speed"] as const).map(
+                    (field, index) => {
+                      const values = data.ram.map((r) => r[field]);
+                      const known = values.filter(
+                        (v) => v && String(v).toLowerCase() !== "unknown",
+                      );
+                      const different = new Set(known).size > 1;
+                      return (
+                        <tr key={field}>
+                          <th>
+                            {
+                              [
+                                "Manufacturer",
+                                "Model",
+                                "Capacity",
+                                "Configured speed",
+                              ][index]
+                            }
+                            {different && <small>Different</small>}
+                          </th>
+                          {values.map((v, i) => (
+                            <td
+                              key={i}
+                              className={
+                                different && known.includes(v) ? "week" : ""
+                              }
+                            >
+                              {!known.includes(v)
+                                ? "Unavailable"
+                                : field === "capacity"
+                                  ? size(Number(v))
+                                  : field === "speed"
+                                    ? v + " MT/s"
+                                    : v}
+                            </td>
+                          ))}
+                        </tr>
+                      );
+                    },
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
         </>
       )}
     </div>

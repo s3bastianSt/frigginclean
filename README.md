@@ -24,8 +24,8 @@ FrigginClean is a **work in progress** and ready to try. Start with a Quick scan
 
 - **Free up space** by reviewing temporary files, browser caches and duplicate files. FrigginClean checks full file hashes before showing duplicates.
 - **Manage apps and startup** by finding installed programs and games, launching uninstallers and choosing which supported apps start with Windows.
-- **Check your hardware** for device problems, driver updates, disk health and available temperatures. Use the shortcuts in **Hardware** to jump to CPU cores, threads, cache and instruction support, plus your mainboard, BIOS and the model and speed of each RAM module.
-- **Explore a drive** by opening **Partitions** in Hardware. See the file system, a space usage bar and free space, then select **Analyze storage** to scan that volume. For NTFS, **Check file system** opens a Windows online check with administrator approval.
+- **Check your hardware** for device problems, driver updates, disk health and available temperatures. Use the shortcuts in **Hardware** to jump to CPU cores, threads, cache and instruction support, plus your mainboard, BIOS and a side-by-side comparison of RAM modules. Health highlights differences and shows the L1, L2 and L3 cache sizes when available.
+- **Explore a drive** by opening **Partitions** in Hardware. See the file system, a space usage bar and free space, then select **Analyze storage** to scan that volume. For NTFS, **Check file system** opens a Windows online check with administrator approval. Expand **Details** to copy the GPT type. Hidden partitions and unallocated space are shown separately.
 - **Test your connection** with pings and a DNS benchmark. Compare response times before choosing a DNS provider.
 - **Adjust Windows** by turning off suggestions, changing power plans and restoring saved tweaks.
 
@@ -49,6 +49,8 @@ For a portable build, run ./release.ps1. Find the executable in src-tauri/target
 ## Use it safely
 
 Check the full paths before recycling files. Two identical copies can serve different purposes. Close browsers before clearing caches and save your work before uninstalling apps.
+
+If Windows denies access to drive counters, **Retry as administrator** repeats the read-only check. Some drives and controllers may still leave readings unavailable.
 
 Windows handles scheduled drive maintenance. Hardware shows the task status and explains when extra optimization runs can add unnecessary disk activity.
 

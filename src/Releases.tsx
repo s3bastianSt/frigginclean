@@ -9,7 +9,7 @@ export function Releases() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, lock] = useState(false),
     [message, status] = useState(""),
-    [version, v] = useState("1.4.0"),
+    [version, v] = useState("1.4.1"),
     [opened, show] = useState(false);
   async function check() {
     lock(true);

@@ -363,6 +363,7 @@ fn open_item(
     Err("Cannot open this file directly. Use Show in Explorer.".into())
 }
 mod apps;
+mod counters;
 mod dashboard;
 mod drivers;
 mod network;
@@ -371,6 +372,7 @@ mod startup;
 mod storage;
 mod tweaks;
 fn main() {
+    counters::helper();
     network::helper();
     drivers::helper();
     tauri::Builder::default()
@@ -405,6 +407,7 @@ fn main() {
             network::network_ping,
             network::dns_benchmark,
             network::health,
+            counters::retry_counters,
             network::check_filesystem,
             network::network_tool,
             network::dns_change,
