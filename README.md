@@ -24,7 +24,8 @@ FrigginClean is a **work in progress** and ready to try. Start with a Quick scan
 
 - **Free up space** by reviewing temporary files, browser caches and duplicate files. FrigginClean checks full file hashes before showing duplicates.
 - **Manage apps and startup** by finding installed programs and games, launching uninstallers and choosing which supported apps start with Windows.
-- **Check your hardware** for device problems, driver updates, disk health and available temperatures.
+- **Check your hardware** for device problems, driver updates, disk health and available temperatures. In **Hardware**, see CPU cores, threads, cache and instruction support, plus your mainboard, BIOS and the model and speed of each RAM module.
+- **Explore a drive** by opening **Partitions** in Hardware. See the file system and free space, then select **Analyze storage** to scan that volume. For NTFS, **Check file system** opens a Windows online check with administrator approval.
 - **Test your connection** with pings and a DNS benchmark. Compare response times before choosing a DNS provider.
 - **Adjust Windows** by turning off suggestions, changing power plans and restoring saved tweaks.
 
@@ -48,6 +49,8 @@ For a portable build, run ./release.ps1. Find the executable in src-tauri/target
 ## Use it safely
 
 Check the full paths before recycling files. Two identical copies can serve different purposes. Close browsers before clearing caches and save your work before uninstalling apps.
+
+Windows handles scheduled drive maintenance. Hardware shows the task status and explains when extra optimization runs can add unnecessary disk activity.
 
 Restarting a network adapter interrupts your connection. Save your current DNS addresses before switching, especially if you use a VPN.
 

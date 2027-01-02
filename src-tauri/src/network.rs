@@ -405,8 +405,19 @@ pub async fn host_entries() -> Result<Vec<(String, String)>> {
 pub async fn health() -> Result<Value> {
     tauri::async_runtime::spawn_blocking(|| {
         let out = powershell(include_str!("health.ps1"))?;
-        serde_json::from_slice(&out.stdout)
-            .map_err(|_| "Windows hardware inventory unavailable.".to_string())
+        let mut data: Value = serde_json::from_slice(&out.stdout)
+            .map_err(|_| "Windows hardware inventory unavailable.".to_string())?;
+        #[cfg(target_arch="x86_64")]
+        {
+            use std::is_x86_feature_detected as has;
+            let mut features = Vec::new();
+            macro_rules! detect {
+                ($($name:tt),*) => { $(if has!($name) { features.push($name.to_ascii_uppercase()); })* }
+            }
+            detect!("sse","sse2","sse3","ssse3","sse4.1","sse4.2","avx","avx2","avx512f","fma","aes","bmi1","bmi2","sha");
+            data["features"] = json!(features);
+        }
+        Ok(data)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -468,4 +479,46 @@ json!({"label":label,"ip":ip,"count":n,"median":median,"min":times.first(),"max"
 })).collect();
 workers.into_iter().map(|h|h.join().map_err(|_|"DNS measurement failed.".to_string())).collect::<Result<Vec<_>>>()
 }).await.map_err(|e|e.to_string())?
+}
+#[tauri::command]
+pub fn check_filesystem(root: String) -> Result<()> {
+    use windows::{
+        core::{w, HSTRING},
+        Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL},
+    };
+    let bytes = root.as_bytes();
+    if bytes.len() != 3 || !bytes[0].is_ascii_uppercase() || &bytes[1..] != b":\\" {
+        return Err("Invalid drive.".into());
+    }
+    let mut fsname = [0u16; 32];
+    unsafe {
+        windows::Win32::Storage::FileSystem::GetVolumeInformationW(
+            &HSTRING::from(&root),
+            None,
+            None,
+            None,
+            None,
+            Some(&mut fsname),
+        )
+        .map_err(|e| e.to_string())?;
+    }
+    if !String::from_utf16_lossy(&fsname)
+        .trim_end_matches(char::from(0))
+        .eq_ignore_ascii_case("NTFS")
+    {
+        return Err("Online checks require NTFS.".into());
+    }
+    let exe = HSTRING::from(command("cmd.exe").get_program());
+    let checker = command("chkdsk.exe");
+    let args = HSTRING::from(format!(
+        "/d /k \"{}\" {}: /scan",
+        checker.get_program().to_string_lossy(),
+        bytes[0] as char
+    ));
+    let code =
+        unsafe { ShellExecuteW(None, w!("runas"), &exe, &args, None, SW_SHOWNORMAL) }.0 as isize;
+    if code <= 32 {
+        return Err("Windows could not start the check. Administrator approval is required.".into());
+    }
+    Ok(())
 }

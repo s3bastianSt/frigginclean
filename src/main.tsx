@@ -29,6 +29,7 @@ const tabs = [
 function App() {
   const [source, scope] = useState("temp");
   const [network, showNetwork] = useState(false);
+  const [driveRequest, requestDrive] = useState<string>();
   const [stored, showStorage] = useState(false);
   const [tweaked, showTweaks] = useState(false);
   const [visited, visit] = useState(false);
@@ -137,11 +138,19 @@ function App() {
       )}{" "}
       {stored && (
         <div hidden={tab !== 5}>
-          <Storage />
+          <Storage
+            requested={driveRequest}
+            consumed={() => requestDrive(undefined)}
+          />
         </div>
       )}
       {tab === 7 ? (
-        <Hardware />
+        <Hardware
+          analyze={(root) => {
+            requestDrive(root);
+            go(5);
+          }}
+        />
       ) : tab === 1 ? (
         <Startup />
       ) : tab === 2 ? (

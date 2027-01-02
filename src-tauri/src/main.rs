@@ -405,6 +405,7 @@ fn main() {
             network::network_ping,
             network::dns_benchmark,
             network::health,
+            network::check_filesystem,
             network::network_tool,
             network::dns_change,
             network::host_entries,

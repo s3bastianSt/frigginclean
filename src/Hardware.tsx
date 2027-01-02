@@ -102,6 +102,15 @@ export function Benchmark({ disabled }: { disabled: boolean }) {
   );
 }
 type Disk = {
+  parts: {
+    number: number;
+    root: string | null;
+    format: string | null;
+    free: number | null;
+    size: number;
+    kind: string;
+    label: string | null;
+  }[];
   name: string;
   health: string;
   kind: string;
@@ -115,10 +124,26 @@ type Disk = {
   writeErrors: number | null;
 };
 type Health = {
+  maintenance: string | null;
   disks: Disk[];
   gpu: { name: string; driver: string }[];
   temps: { name: string; temp: string; load: string }[];
-  ram: { slot: string; capacity: number; speed: number }[];
+  cpu: {
+    model: string;
+    cores: number;
+    threads: number;
+    l2: number;
+    l3: number;
+  }[];
+  features?: string[];
+  board: { maker: string; model: string; bios: string; date: string };
+  ram: {
+    maker: string;
+    model: string;
+    slot: string;
+    capacity: number;
+    speed: number;
+  }[];
 };
 function Metrics({ items }: { items: Record<string, string | number | null> }) {
   return (
@@ -132,7 +157,22 @@ function Metrics({ items }: { items: Record<string, string | number | null> }) {
     </div>
   );
 }
-export function Hardware() {
+export function Hardware({ analyze }: { analyze: (root: string) => void }) {
+  async function check(root: string) {
+    if (
+      !window.confirm(
+        "Run an online NTFS check on " +
+          root +
+          "? Windows will ask for administrator approval and show the results in a separate window. No repair is requested.",
+      )
+    )
+      return;
+    try {
+      await invoke("check_filesystem", { root });
+    } catch (e) {
+      fail(String(e));
+    }
+  }
   const [data, set] = useState<Health>(),
     [busy, lock] = useState(false),
     [error, fail] = useState(""),
@@ -170,6 +210,36 @@ export function Hardware() {
       {error && <p role="alert">{error}</p>}
       {data && (
         <>
+          <h3>Processor</h3>
+          {!data.cpu.length && <p>Processor details unavailable.</p>}
+          {data.cpu.map((cpu, i) => (
+            <article key={i}>
+              <strong>{cpu.model || "Unavailable"}</strong>
+              <Metrics
+                items={{
+                  "Physical cores": cpu.cores || null,
+                  Threads: cpu.threads || null,
+                  "L2 cache": cpu.l2 ? size(cpu.l2 * 1024) : null,
+                  "L3 cache": cpu.l3 ? size(cpu.l3 * 1024) : null,
+                }}
+              />
+            </article>
+          ))}
+          <article>
+            <strong>Supported instructions</strong>
+            <p>{data.features?.join(" · ") || "Unavailable"}</p>
+          </article>
+          <h3>Mainboard & BIOS</h3>
+          <article>
+            <Metrics
+              items={{
+                Manufacturer: data.board.maker || null,
+                Model: data.board.model || null,
+                "BIOS version": data.board.bios || null,
+                "BIOS date": data.board.date || null,
+              }}
+            />
+          </article>
           <h3>
             <HardDrive size={19} /> Physical drives
           </h3>
@@ -177,6 +247,28 @@ export function Hardware() {
             Windows reports overall drive health. Detailed counters may require
             administrator access or driver support.
           </p>
+          <details className="driveHelp">
+            <summary>
+              Windows drive maintenance ·{" "}
+              {data.maintenance === "Ready" || data.maintenance === "Running"
+                ? "Scheduled"
+                : data.maintenance === "Disabled"
+                  ? "Disabled"
+                  : "Status unavailable"}
+            </summary>
+            <p>
+              Windows normally runs maintenance weekly. It reorganizes
+              fragmented files on hard drives and uses TRIM to tell SSDs which
+              blocks are free. This status covers the Windows task. Individual
+              drives may have different settings.
+            </p>
+            <p>
+              A one-click boost cannot tell whether a drive is slow because of
+              fragmentation, low space or hardware trouble. Repeating
+              maintenance can add disk activity without improving performance.
+              Check free space and drive health first.
+            </p>
+          </details>
           {!data.disks.length && <p>Drive data unavailable.</p>}
           {data.disks.map((d, i) => (
             <article key={i}>
@@ -212,6 +304,35 @@ export function Hardware() {
                   "Uncorrected writes": d.writeErrors,
                 }}
               />
+              <details className="driveHelp">
+                <summary>
+                  Partitions · {d.parts.length || "Unavailable"}
+                </summary>
+                {d.parts.map((part) => (
+                  <div key={part.number} className="row">
+                    <div>
+                      <strong>
+                        {part.root || "Partition " + part.number} {part.label} ·{" "}
+                        {part.format || part.kind}
+                      </strong>
+                      {size(part.size)}{" "}
+                      {part.free != null && " · " + size(part.free) + " free"}
+                    </div>
+                    {part.root && (
+                      <div className="tools">
+                        <button onClick={() => analyze(part.root!)}>
+                          Analyze storage
+                        </button>
+                        {part.format?.toUpperCase() === "NTFS" && (
+                          <button onClick={() => check(part.root!)}>
+                            Check file system
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </details>
             </article>
           ))}
           <h3>
@@ -242,13 +363,22 @@ export function Hardware() {
           </h3>
           {!data.ram.length && <p>Module data unavailable.</p>}
           {data.ram.map((r, i) => (
-            <div className="row" key={i}>
+            <article key={i}>
               <strong>
                 Module {i + 1} · {r.slot}
               </strong>
-              {size(r.capacity)} ·{" "}
-              {r.speed ? r.speed + " MT/s" : "Speed unavailable"}
-            </div>
+              <Metrics
+                items={{
+                  Manufacturer:
+                    r.maker && r.maker.toLowerCase() !== "unknown"
+                      ? r.maker
+                      : null,
+                  Model: r.model || null,
+                  Capacity: size(r.capacity),
+                  "Configured speed": r.speed ? r.speed + " MT/s" : null,
+                }}
+              />
+            </article>
           ))}
         </>
       )}

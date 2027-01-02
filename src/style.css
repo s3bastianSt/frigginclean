@@ -412,7 +412,7 @@ footer {
 .apps .tools {
   background: #19191e;
 }
-.apps [role="status"] {
+.apps [role="status"]:not(.removing) {
   width: 100%;
   padding: 5px;
 }
@@ -1551,3 +1551,8 @@ header .version {
 }
 dialog.licenseView { width: min(840px, 90vw); max-width: 90vw; padding: 22px; }
 .licenseView pre { white-space: pre-wrap; overflow-wrap: anywhere; height: 62vh; overflow: auto; user-select: text; text-align: left; font: 13px/1.55 Consolas, monospace; }
+.driveHelp{margin:12px 0;color:#ddd}
+.driveHelp summary{cursor:pointer;padding:10px 0;font-weight:600}
+.driveHelp .row{flex-wrap:wrap}
+.driveHelp .tools{position:static;padding:0;background:none}
+.driveHelp button{color:#ff627a}

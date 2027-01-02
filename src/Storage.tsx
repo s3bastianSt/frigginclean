@@ -158,7 +158,13 @@ function MapView({
     </>
   );
 }
-export function Storage() {
+export function Storage({
+  requested,
+  consumed,
+}: {
+  requested?: string;
+  consumed: () => void;
+}) {
   const [drives, D] = useState<Drive[]>([]),
     [root, pick] = useState(""),
     [scan, S] = useState<Report>(),
@@ -287,7 +293,14 @@ export function Storage() {
       E(String(e));
     }
   }
-  async function start() {
+  useEffect(() => {
+    if (requested && !busy) {
+      consumed();
+      pick(requested);
+      void start(requested);
+    }
+  }, [requested, busy]);
+  async function start(selected = root) {
     B(true);
     stop(false);
     E("");
@@ -296,7 +309,7 @@ export function Storage() {
     channel.onmessage = P;
     try {
       const r = await invoke<Report>("storage_scan", {
-        root,
+        root: selected,
         progress: channel,
       });
       reset();
@@ -450,7 +463,11 @@ export function Storage() {
           <br />
           Read-only scan. Review duplicates separately.
         </p>
-        <button className="scan" disabled={busy || !root} onClick={start}>
+        <button
+          className="scan"
+          disabled={busy || !root}
+          onClick={() => start()}
+        >
           <ScanLine size={17} />
           {busy
             ? hashing
